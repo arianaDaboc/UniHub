@@ -8,6 +8,8 @@
   <a href="https://arianadaboc.github.io/UniHub/demo.html"><b>▶ Watch the demo</b></a> (5 min, plays in the browser)
   &nbsp;·&nbsp;
   <a href="docs/UniHub-Technical-Documentation.pdf"><b>📄 Technical documentation</b></a>
+  &nbsp;·&nbsp;
+  <a href="docs/UML.md"><b>📐 UML diagrams</b></a>
 </p>
 
 ---
@@ -139,4 +141,5 @@ docs/                              technical documentation (PDF / HTML)
 
 ## Documentation
 
-The [technical documentation](docs/UniHub-Technical-Documentation.pdf) covers the architecture, data model and role permissions in detail.
+- [Technical documentation (PDF)](docs/UniHub-Technical-Documentation.pdf): architecture, data model and role permissions in detail
+- [UML and system analysis](docs/UML.md): use case, class, ER, sequence and activity diagrams, plus the business rules and API error handling
