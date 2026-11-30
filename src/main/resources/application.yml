@@ -16,21 +16,31 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+  # Optional local file with secrets (MAIL_PASSWORD, JWT_SECRET, ...). It is ignored by git.
+  config:
+    import: optional:file:.env[.properties]
   mail:
-    host: 127.0.0.1
-    port: 1025
+    # Defaults to Gmail. Set MAIL_USERNAME and MAIL_PASSWORD (a Gmail app password) to send real emails.
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
     properties:
       mail:
         smtp:
-          auth: false
+          auth: ${MAIL_SMTP_AUTH:true}
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
           starttls:
-            enable: false
-            required: false
+            enable: ${MAIL_STARTTLS:true}
+            required: ${MAIL_STARTTLS:true}
 
 app:
   mail:
     enabled: ${MAIL_ENABLED:false}
-    from: notifications@unihub.local
+    # Sender address. Gmail only sends from the signed-in account, so it defaults to MAIL_USERNAME.
+    from: ${MAIL_FROM:${MAIL_USERNAME:notifications@unihub.local}}
     reminder-hours: ${MAIL_REMINDER_HOURS:72}
     reminder-schedule: ${MAIL_REMINDER_SCHEDULE:0 0/15 * * * *}
   reviews:
