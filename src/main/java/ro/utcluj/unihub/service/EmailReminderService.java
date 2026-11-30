@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -82,7 +83,18 @@ public class EmailReminderService {
                 enrollments.findByCourseId(assignment.getCourse().getId())) {
             User student = enrollment.getStudent();
             if (reminders.existsByAssignmentIdAndUserId(assignment.getId(), student.getId())) continue;
-            send(assignment, student);
+            try {
+                send(assignment, student);
+            } catch (MailException e) {
+                // One bad address or a temporary SMTP error must not stop the other reminders.
+                // The reminder is not recorded, so it is retried on the next run.
+                log.warn(
+                        "Could not send deadline reminder for assignment {} to user {}: {}",
+                        assignment.getId(),
+                        student.getId(),
+                        e.getMessage());
+                continue;
+            }
             reminders.save(new EmailReminder(assignment, student));
         }
     }

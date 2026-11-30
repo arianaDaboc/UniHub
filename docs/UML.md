@@ -91,7 +91,7 @@ flowchart TB
 
     DB[("PostgreSQL<br/>schema managed by Flyway")]
     FS[("Upload folder<br/>PDF materials")]
-    MAIL["SMTP server<br/>(Mailpit locally)"]
+    MAIL["SMTP server<br/>(Gmail by default)"]
 
     UI -- "REST + JSON<br/>Authorization: Bearer JWT" --> F --> C --> SV --> R --> DB
     SV --> FS
