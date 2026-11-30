@@ -3,6 +3,7 @@ package ro.utcluj.unihub.service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -11,7 +12,9 @@ import ro.utcluj.unihub.exception.BadRequestException;
 import ro.utcluj.unihub.exception.ResourceNotFoundException;
 import ro.utcluj.unihub.model.Course;
 import ro.utcluj.unihub.model.Material;
+import ro.utcluj.unihub.model.Role;
 import ro.utcluj.unihub.model.User;
+import ro.utcluj.unihub.repository.EnrollmentRepository;
 import ro.utcluj.unihub.repository.MaterialRepository;
 
 import java.io.IOException;
@@ -33,12 +36,14 @@ public class MaterialService {
     private final CourseService courses;
     private final Path root;
     private final NotificationService notifications;
+    private final EnrollmentRepository enrollments;
 
     public MaterialService(MaterialRepository materials, CourseService courses, NotificationService notifications,
-                           @Value("${app.storage.uploads-directory}") String directory) {
+                           EnrollmentRepository enrollments, @Value("${app.storage.uploads-directory}") String directory) {
         this.materials = materials;
         this.courses = courses;
         this.notifications = notifications;
+        this.enrollments = enrollments;
         this.root = Paths.get(directory).toAbsolutePath().normalize();
         try {
             Files.createDirectories(root);
@@ -51,6 +56,7 @@ public class MaterialService {
     public MaterialResponse upload(Long courseId, String title, MultipartFile file, User user) {
         Course course = courses.find(courseId);
         courses.assertOwnerOrAdmin(course, user);
+        if (title == null || title.isBlank()) throw new BadRequestException("Enter a title for the material");
         validate(file);
 
         String type = Optional.ofNullable(file.getContentType()).orElse("application/octet-stream");
@@ -96,11 +102,22 @@ public class MaterialService {
     }
 
     @Transactional(readOnly = true)
-    public Download download(Long id) {
+    public Download download(Long id, User user) {
         Material material = materials.findById(id).orElseThrow(() -> new ResourceNotFoundException("Material not found"));
+        assertCanDownload(material.getCourse(), user);
         Resource resource = new FileSystemResource(root.resolve(material.getStoredFilename()));
         if (!resource.exists()) throw new ResourceNotFoundException("Material file not found");
         return new Download(resource, material.getOriginalFilename(), material.getContentType());
+    }
+
+    /** Materials are available to the course's students, its professor and administrators. */
+    private void assertCanDownload(Course course, User user) {
+        if (user.getRole() == Role.STUDENT) {
+            if (!enrollments.existsByStudentIdAndCourseId(user.getId(), course.getId()))
+                throw new AccessDeniedException("Enrol in the course to download its materials");
+            return;
+        }
+        courses.assertOwnerOrAdmin(course, user);
     }
 
     private MaterialResponse dto(Material material) {
