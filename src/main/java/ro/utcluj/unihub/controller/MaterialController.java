@@ -1,9 +1,11 @@
 package ro.utcluj.unihub.controller;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
+import ro.utcluj.unihub.service.CurrentUserService;
 import ro.utcluj.unihub.service.MaterialService;
 @RestController @RequestMapping("/api/materials")
 public class MaterialController {
-    private final MaterialService materials;public MaterialController(MaterialService materials){this.materials=materials;}
-    @GetMapping("/{id}/download") ResponseEntity<org.springframework.core.io.Resource> download(@PathVariable("id") Long id){var d=materials.download(id);return ResponseEntity.ok().contentType(MediaType.parseMediaType(d.contentType())).header(HttpHeaders.CONTENT_DISPOSITION,"attachment; filename*=UTF-8''"+java.net.URLEncoder.encode(d.filename(),java.nio.charset.StandardCharsets.UTF_8)).body(d.resource());}
+    private final MaterialService materials;private final CurrentUserService current;public MaterialController(MaterialService materials,CurrentUserService current){this.materials=materials;this.current=current;}
+    @GetMapping("/{id}/download") ResponseEntity<org.springframework.core.io.Resource> download(@PathVariable("id") Long id,Authentication auth){var d=materials.download(id,current.get(auth));return ResponseEntity.ok().contentType(MediaType.parseMediaType(d.contentType())).header(HttpHeaders.CONTENT_DISPOSITION,"attachment; filename*=UTF-8''"+java.net.URLEncoder.encode(d.filename(),java.nio.charset.StandardCharsets.UTF_8)).body(d.resource());}
 }
