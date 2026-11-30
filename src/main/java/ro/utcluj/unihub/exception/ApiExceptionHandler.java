@@ -1,5 +1,7 @@
 package ro.utcluj.unihub.exception;
 
+import java.time.Instant;
+import java.util.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.*;
@@ -12,8 +14,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
-import java.time.Instant;
-import java.util.*;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -22,16 +22,24 @@ public class ApiExceptionHandler {
     public record ErrorResponse(Instant timestamp, int status, String error, Object details) {}
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    ResponseEntity<ErrorResponse> notFound(ResourceNotFoundException ex) { return error(HttpStatus.NOT_FOUND, ex.getMessage()); }
+    ResponseEntity<ErrorResponse> notFound(ResourceNotFoundException ex) {
+        return error(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
 
     @ExceptionHandler(ConflictException.class)
-    ResponseEntity<ErrorResponse> conflict(ConflictException ex) { return error(HttpStatus.CONFLICT, ex.getMessage()); }
+    ResponseEntity<ErrorResponse> conflict(ConflictException ex) {
+        return error(HttpStatus.CONFLICT, ex.getMessage());
+    }
 
     @ExceptionHandler(BadRequestException.class)
-    ResponseEntity<ErrorResponse> badRequest(BadRequestException ex) { return error(HttpStatus.BAD_REQUEST, ex.getMessage()); }
+    ResponseEntity<ErrorResponse> badRequest(BadRequestException ex) {
+        return error(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
 
     @ExceptionHandler(AccessDeniedException.class)
-    ResponseEntity<ErrorResponse> forbidden(AccessDeniedException ex) { return error(HttpStatus.FORBIDDEN, "Access denied"); }
+    ResponseEntity<ErrorResponse> forbidden(AccessDeniedException ex) {
+        return error(HttpStatus.FORBIDDEN, "Access denied");
+    }
 
     @ExceptionHandler(AuthenticationException.class)
     ResponseEntity<ErrorResponse> unauthorized(AuthenticationException ex) {
@@ -49,7 +57,8 @@ public class ApiExceptionHandler {
     ResponseEntity<ErrorResponse> validation(MethodArgumentNotValidException ex) {
         Map<String, String> fields = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors().forEach(e -> fields.putIfAbsent(e.getField(), e.getDefaultMessage()));
-        return new ResponseEntity<>(new ErrorResponse(Instant.now(), 400, "Validation failed", fields), HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(
+                new ErrorResponse(Instant.now(), 400, "Validation failed", fields), HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler({MissingServletRequestParameterException.class, MissingServletRequestPartException.class})

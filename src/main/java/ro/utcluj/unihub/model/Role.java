@@ -1,4 +1,7 @@
 package ro.utcluj.unihub.model;
 
-public enum Role { STUDENT, PROFESSOR, ADMIN }
-
+public enum Role {
+    STUDENT,
+    PROFESSOR,
+    ADMIN
+}

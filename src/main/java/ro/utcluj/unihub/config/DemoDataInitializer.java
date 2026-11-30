@@ -1,5 +1,7 @@
 package ro.utcluj.unihub.config;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -7,8 +9,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import ro.utcluj.unihub.model.*;
 import ro.utcluj.unihub.repository.*;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 
 @Component
 public class DemoDataInitializer implements CommandLineRunner {
@@ -18,11 +18,17 @@ public class DemoDataInitializer implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
     private final boolean enabled;
 
-    public DemoDataInitializer(UserRepository users, CourseRepository courses, AssignmentRepository assignments,
-                               PasswordEncoder passwordEncoder,
-                               @Value("${app.demo.seed-enabled}") boolean enabled) {
-        this.users = users; this.courses = courses; this.assignments = assignments;
-        this.passwordEncoder = passwordEncoder; this.enabled = enabled;
+    public DemoDataInitializer(
+            UserRepository users,
+            CourseRepository courses,
+            AssignmentRepository assignments,
+            PasswordEncoder passwordEncoder,
+            @Value("${app.demo.seed-enabled}") boolean enabled) {
+        this.users = users;
+        this.courses = courses;
+        this.assignments = assignments;
+        this.passwordEncoder = passwordEncoder;
+        this.enabled = enabled;
     }
 
     @Override
@@ -31,12 +37,20 @@ public class DemoDataInitializer implements CommandLineRunner {
         if (!enabled) return;
 
         users.findByEmailIgnoreCase("admin.demo@utcluj.ro")
-                .orElseGet(() -> users.save(new User("Admin", "UniHub", "admin.demo@utcluj.ro",
-                        passwordEncoder.encode("DemoAdmin2026!"), Role.ADMIN)));
+                .orElseGet(() -> users.save(new User(
+                        "Admin",
+                        "UniHub",
+                        "admin.demo@utcluj.ro",
+                        passwordEncoder.encode("DemoAdmin2026!"),
+                        Role.ADMIN)));
 
         User professor = users.findByEmailIgnoreCase("profesor.demo@utcluj.ro")
-                .orElseGet(() -> users.save(new User("Andrei", "Popescu", "profesor.demo@utcluj.ro",
-                        passwordEncoder.encode("DemoProfessor2026!"), Role.PROFESSOR)));
+                .orElseGet(() -> users.save(new User(
+                        "Andrei",
+                        "Popescu",
+                        "profesor.demo@utcluj.ro",
+                        passwordEncoder.encode("DemoProfessor2026!"),
+                        Role.PROFESSOR)));
 
         if (courses.count() > 0) return;
 
@@ -58,7 +72,11 @@ public class DemoDataInitializer implements CommandLineRunner {
     }
 
     private void assignment(Course course, String title, long daysFromNow, int points) {
-        assignments.save(new Assignment(course, title, "Full details will be published in the course.",
-                Instant.now().plus(daysFromNow, ChronoUnit.DAYS), points));
+        assignments.save(new Assignment(
+                course,
+                title,
+                "Full details will be published in the course.",
+                Instant.now().plus(daysFromNow, ChronoUnit.DAYS),
+                points));
     }
 }
