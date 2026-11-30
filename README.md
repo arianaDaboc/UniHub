@@ -127,6 +127,13 @@ mvn test
 
 The suite covers JWT handling, the institutional email policy, assignments, progress tracking, materials, email reminders and repository queries.
 
+## Code style
+
+```bash
+mvn spotless:apply              # format Java code
+cd frontend && npm run format   # format the frontend with Prettier
+```
+
 ## Project structure
 
 ```text
@@ -140,7 +147,12 @@ src/main/java/ro/utcluj/unihub/
   security/      JWT and Spring Security setup
   service/       business logic
 src/main/resources/db/migration/   Flyway SQL migrations
-frontend/                          React + TypeScript client
+frontend/src/
+  App.tsx        app shell and navigation
+  api.ts         API client and types
+  views/         one file per screen (dashboard, courses, schedule, ...)
+  components/    shared UI pieces
+  utils.ts       formatting helpers
 docs/                              technical documentation (PDF / HTML)
 ```
 
