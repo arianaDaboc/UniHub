@@ -21,6 +21,6 @@ if (-not (Get-NetTCPConnection -LocalPort 1025 -State Listen -ErrorAction Silent
 $env:DB_URL = "jdbc:postgresql://localhost:5432/unihub"
 $env:DB_USERNAME = "postgres"
 $env:DB_PASSWORD = $DatabasePassword
-$env:SPRING_PROFILES_ACTIVE = "local-mail"
+$env:SPRING_PROFILES_ACTIVE = "dev,local-mail"
 
 & $maven "-Dmaven.repo.local=$root\.m2\repository" spring-boot:run

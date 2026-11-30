@@ -32,7 +32,8 @@
 - Manage user roles and the academic catalogue (admin)
 
 ### Under the hood
-- Registration restricted to **institutional email addresses** (personal domains such as Gmail or Yahoo are rejected)
+- Registration restricted to **university email addresses** (configured university domains and academic domains such as `.edu`)
+- Sign-in lockout after repeated failed attempts, and course materials available only to enrolled students
 - Course ownership checks, so professors can only edit their own courses
 - Prerequisite validation before enrolment
 - Deduplicated **email deadline reminders**, captured locally with Mailpit
@@ -89,9 +90,13 @@ Useful environment variables:
 | Variable | Default | Purpose |
 |---|---|---|
 | `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` | local PostgreSQL | Database connection |
-| `JWT_SECRET` | development key | Signing key for tokens (change it outside development) |
+| `JWT_SECRET` | development key in the `dev` profile | Signing key for tokens, at least 32 characters. Required outside `dev` |
 | `MAIL_ENABLED` | `false` | Turns deadline reminder emails on |
-| `APP_SEED_DEMO_DATA` | `true` | Creates demo users and courses |
+| `APP_SEED_DEMO_DATA` | `true` in `dev`, otherwise `false` | Creates demo users and courses |
+| `ALLOWED_EMAIL_DOMAINS` | Romanian university domains | University domains allowed to register (subdomains included) |
+| `LOGIN_MAX_FAILED_ATTEMPTS` / `LOGIN_LOCKOUT_MINUTES` | `5` / `15` | Sign-in lockout after repeated wrong passwords |
+
+The backend runs with the `dev` profile by default, which uses a public JWT key and creates demo accounts. Before putting UniHub on a server, run it with another profile (for example `SPRING_PROFILES_ACTIVE=prod`) and set `JWT_SECRET`; the app refuses to start without it.
 
 ### 3. Start the frontend
 
@@ -112,7 +117,7 @@ When demo data is enabled, these accounts are created:
 | Admin | `admin.demo@utcluj.ro` | `DemoAdmin2026!` |
 | Professor | `profesor.demo@utcluj.ro` | `DemoProfessor2026!` |
 
-Students can register with any institutional email address.
+Students can register with a university email address.
 
 ## Running the tests
 
