@@ -1,5 +1,14 @@
 package ro.utcluj.unihub.service;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -17,16 +26,6 @@ import ro.utcluj.unihub.model.User;
 import ro.utcluj.unihub.repository.EnrollmentRepository;
 import ro.utcluj.unihub.repository.MaterialRepository;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.time.Instant;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-
 @Service
 public class MaterialService {
     static final long MAX_FILE_SIZE = 10L * 1024 * 1024;
@@ -38,8 +37,12 @@ public class MaterialService {
     private final NotificationService notifications;
     private final EnrollmentRepository enrollments;
 
-    public MaterialService(MaterialRepository materials, CourseService courses, NotificationService notifications,
-                           EnrollmentRepository enrollments, @Value("${app.storage.uploads-directory}") String directory) {
+    public MaterialService(
+            MaterialRepository materials,
+            CourseService courses,
+            NotificationService notifications,
+            EnrollmentRepository enrollments,
+            @Value("${app.storage.uploads-directory}") String directory) {
         this.materials = materials;
         this.courses = courses;
         this.notifications = notifications;
@@ -71,9 +74,14 @@ public class MaterialService {
             throw new IllegalStateException("The material could not be saved", e);
         }
 
-        Material saved = materials.save(new Material(course, title.trim(), original, stored, type, file.getSize(), Instant.now()));
-        notifications.notifyCourse(courseId, "MATERIAL", "New material",
-                saved.getTitle() + " · " + course.getName(), "material:" + saved.getId());
+        Material saved = materials.save(
+                new Material(course, title.trim(), original, stored, type, file.getSize(), Instant.now()));
+        notifications.notifyCourse(
+                courseId,
+                "MATERIAL",
+                "New material",
+                saved.getTitle() + " · " + course.getName(),
+                "material:" + saved.getId());
         return dto(saved);
     }
 
@@ -84,8 +92,11 @@ public class MaterialService {
             throw new BadRequestException("Only PDF files are accepted");
 
         String original = file.getOriginalFilename();
-        if (original == null || original.isBlank() || original.contains("..") || original.contains("/") || original.contains("\\"))
-            throw new BadRequestException("The file name is invalid");
+        if (original == null
+                || original.isBlank()
+                || original.contains("..")
+                || original.contains("/")
+                || original.contains("\\")) throw new BadRequestException("The file name is invalid");
 
         try (var input = file.getInputStream()) {
             if (!Arrays.equals(input.readNBytes(PDF_SIGNATURE.length), PDF_SIGNATURE))
@@ -98,12 +109,15 @@ public class MaterialService {
     @Transactional(readOnly = true)
     public List<MaterialResponse> byCourse(Long courseId) {
         courses.find(courseId);
-        return materials.findByCourseIdOrderByUploadedAtDesc(courseId).stream().map(this::dto).toList();
+        return materials.findByCourseIdOrderByUploadedAtDesc(courseId).stream()
+                .map(this::dto)
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public Download download(Long id, User user) {
-        Material material = materials.findById(id).orElseThrow(() -> new ResourceNotFoundException("Material not found"));
+        Material material =
+                materials.findById(id).orElseThrow(() -> new ResourceNotFoundException("Material not found"));
         assertCanDownload(material.getCourse(), user);
         Resource resource = new FileSystemResource(root.resolve(material.getStoredFilename()));
         if (!resource.exists()) throw new ResourceNotFoundException("Material file not found");
@@ -121,8 +135,14 @@ public class MaterialService {
     }
 
     private MaterialResponse dto(Material material) {
-        return new MaterialResponse(material.getId(), material.getCourse().getId(), material.getTitle(),
-                material.getOriginalFilename(), material.getContentType(), material.getFileSize(), material.getUploadedAt());
+        return new MaterialResponse(
+                material.getId(),
+                material.getCourse().getId(),
+                material.getTitle(),
+                material.getOriginalFilename(),
+                material.getContentType(),
+                material.getFileSize(),
+                material.getUploadedAt());
     }
 
     public record Download(Resource resource, String filename, String contentType) {}
