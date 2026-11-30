@@ -1,5 +1,9 @@
 package ro.utcluj.unihub.service;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -10,11 +14,6 @@ import ro.utcluj.unihub.model.User;
 import ro.utcluj.unihub.repository.AssignmentRepository;
 import ro.utcluj.unihub.repository.EmailReminderRepository;
 import ro.utcluj.unihub.repository.EnrollmentRepository;
-
-import java.util.List;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 class EmailReminderServiceTest {
     @Test
@@ -60,12 +59,13 @@ class EmailReminderServiceTest {
             when(student.getFirstName()).thenReturn("Ariana");
             when(student.getEmail()).thenReturn("ariana@students.example.edu");
             when(enrollment.getStudent()).thenReturn(student);
-            when(assignments.findByDeadlineBetweenOrderByDeadlineAsc(any(), any())).thenReturn(List.of(assignment));
+            when(assignments.findByDeadlineBetweenOrderByDeadlineAsc(any(), any()))
+                    .thenReturn(List.of(assignment));
             when(enrollments.findByCourseId(4L)).thenReturn(List.of(enrollment));
             when(reminders.existsByAssignmentIdAndUserId(11L, 8L)).thenReturn(alreadySent);
 
-            service = new EmailReminderService(mailSender, assignments, enrollments, reminders,
-                    "notifications@unihub.test", 72);
+            service = new EmailReminderService(
+                    mailSender, assignments, enrollments, reminders, "notifications@unihub.test", 72);
         }
     }
 }

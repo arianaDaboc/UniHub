@@ -1,15 +1,15 @@
 package ro.utcluj.unihub.security;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-import ro.utcluj.unihub.exception.TooManyRequestsException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import ro.utcluj.unihub.exception.TooManyRequestsException;
 
 /**
  * Blocks sign-in for an email address from a client address after too many failed
@@ -23,8 +23,9 @@ public class LoginAttemptService {
     private final Map<String, Attempts> attempts = new ConcurrentHashMap<>();
 
     @Autowired
-    public LoginAttemptService(@Value("${app.login.max-failed-attempts}") int maxFailedAttempts,
-                               @Value("${app.login.lockout-minutes}") long lockoutMinutes) {
+    public LoginAttemptService(
+            @Value("${app.login.max-failed-attempts}") int maxFailedAttempts,
+            @Value("${app.login.lockout-minutes}") long lockoutMinutes) {
         this(maxFailedAttempts, Duration.ofMinutes(lockoutMinutes), Clock.systemUTC());
     }
 
@@ -39,17 +40,25 @@ public class LoginAttemptService {
         Attempts current = attempts.get(key(email, clientAddress));
         if (current == null || current.isExpired(now, lockout)) return;
         if (current.count() >= maxFailedAttempts) {
-            long retryAfter = Math.max(1, Duration.between(now, current.windowStart().plus(lockout)).toSeconds());
-            throw new TooManyRequestsException("Too many failed sign-in attempts. Try again in "
-                    + Math.max(1, (retryAfter + 59) / 60) + " minutes.", retryAfter);
+            long retryAfter = Math.max(
+                    1,
+                    Duration.between(now, current.windowStart().plus(lockout)).toSeconds());
+            throw new TooManyRequestsException(
+                    "Too many failed sign-in attempts. Try again in " + Math.max(1, (retryAfter + 59) / 60)
+                            + " minutes.",
+                    retryAfter);
         }
     }
 
     public void recordFailure(String email, String clientAddress) {
         Instant now = clock.instant();
         removeExpired(now);
-        attempts.merge(key(email, clientAddress), new Attempts(1, now),
-                (old, ignored) -> old.isExpired(now, lockout) ? new Attempts(1, now) : new Attempts(old.count() + 1, old.windowStart()));
+        attempts.merge(
+                key(email, clientAddress),
+                new Attempts(1, now),
+                (old, ignored) -> old.isExpired(now, lockout)
+                        ? new Attempts(1, now)
+                        : new Attempts(old.count() + 1, old.windowStart()));
     }
 
     public void recordSuccess(String email, String clientAddress) {
@@ -65,6 +74,8 @@ public class LoginAttemptService {
     }
 
     private record Attempts(int count, Instant windowStart) {
-        boolean isExpired(Instant now, Duration lockout) { return !now.isBefore(windowStart.plus(lockout)); }
+        boolean isExpired(Instant now, Duration lockout) {
+            return !now.isBefore(windowStart.plus(lockout));
+        }
     }
 }
