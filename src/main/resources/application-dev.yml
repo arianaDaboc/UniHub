@@ -1,0 +1,7 @@
+# Local development defaults. Never use this profile on a public server:
+# the JWT key below is public and the demo accounts have known passwords.
+app:
+  demo:
+    seed-enabled: ${APP_SEED_DEMO_DATA:true}
+  jwt:
+    secret: ${JWT_SECRET:change-this-development-secret-key-at-least-32-bytes}
