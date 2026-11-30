@@ -36,7 +36,7 @@
 - Sign-in lockout after repeated failed attempts, and course materials available only to enrolled students
 - Course ownership checks, so professors can only edit their own courses
 - Prerequisite validation before enrolment
-- Deduplicated **email deadline reminders**, captured locally with Mailpit
+- Deduplicated **email deadline reminders**, sent through your own email account (Gmail by default)
 
 ## Tech stack
 
@@ -58,7 +58,7 @@ Spring Boot API (:8080)
   controllers → services → repositories
           │
           ▼
-PostgreSQL (schema managed by Flyway)      Mailpit (local SMTP :1025)
+PostgreSQL (schema managed by Flyway)      SMTP server (Gmail by default)
 ```
 
 ## Getting started
@@ -67,7 +67,7 @@ PostgreSQL (schema managed by Flyway)      Mailpit (local SMTP :1025)
 - Java 17+
 - Node.js 18+
 - PostgreSQL running locally
-- (optional) [Mailpit](https://github.com/axllent/mailpit) to see reminder emails
+- (optional) a Gmail account with an app password, to send reminder emails
 
 ### 1. Create the database
 
@@ -92,11 +92,24 @@ Useful environment variables:
 | `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` | local PostgreSQL | Database connection |
 | `JWT_SECRET` | development key in the `dev` profile | Signing key for tokens, at least 32 characters. Required outside `dev` |
 | `MAIL_ENABLED` | `false` | Turns deadline reminder emails on |
+| `MAIL_USERNAME` / `MAIL_PASSWORD` | empty | Email account that sends the reminders (for Gmail, an app password) |
+| `MAIL_HOST` / `MAIL_PORT` | `smtp.gmail.com` / `587` | SMTP server, change it for other providers |
+| `MAIL_FROM` | `MAIL_USERNAME` | Sender address |
 | `APP_SEED_DEMO_DATA` | `true` in `dev`, otherwise `false` | Creates demo users and courses |
 | `ALLOWED_EMAIL_DOMAINS` | Romanian university domains | University domains allowed to register (subdomains included) |
 | `LOGIN_MAX_FAILED_ATTEMPTS` / `LOGIN_LOCKOUT_MINUTES` | `5` / `15` | Sign-in lockout after repeated wrong passwords |
 
 The backend runs with the `dev` profile by default, which uses a public JWT key and creates demo accounts. Before putting UniHub on a server, run it with another profile (for example `SPRING_PROFILES_ACTIVE=prod`) and set `JWT_SECRET`; the app refuses to start without it.
+
+### Sending reminder emails from your own account
+
+Reminders are sent through a normal email account. With Gmail:
+
+1. Turn on 2-Step Verification for the account, then create an app password at <https://myaccount.google.com/apppasswords>.
+2. Copy `.env.example` to `.env` (next to `pom.xml`) and fill in `MAIL_USERNAME` and `MAIL_PASSWORD`. Spring Boot reads this file at startup, and git ignores it, so the password stays on your computer.
+3. Start the backend. Every 15 minutes, students get an email for assignments due in the next 72 hours (`MAIL_REMINDER_HOURS`). A professor can also send a test email from a course.
+
+For another provider, set `MAIL_HOST` and `MAIL_PORT` as well (for example `smtp.mail.yahoo.com` and `587`).
 
 ### 3. Start the frontend
 
@@ -127,6 +140,13 @@ mvn test
 
 The suite covers JWT handling, the institutional email policy, assignments, progress tracking, materials, email reminders and repository queries.
 
+## Code style
+
+```bash
+mvn spotless:apply              # format Java code
+cd frontend && npm run format   # format the frontend with Prettier
+```
+
 ## Project structure
 
 ```text
@@ -140,7 +160,12 @@ src/main/java/ro/utcluj/unihub/
   security/      JWT and Spring Security setup
   service/       business logic
 src/main/resources/db/migration/   Flyway SQL migrations
-frontend/                          React + TypeScript client
+frontend/src/
+  App.tsx        app shell and navigation
+  api.ts         API client and types
+  views/         one file per screen (dashboard, courses, schedule, ...)
+  components/    shared UI pieces
+  utils.ts       formatting helpers
 docs/                              technical documentation (PDF / HTML)
 ```
 
