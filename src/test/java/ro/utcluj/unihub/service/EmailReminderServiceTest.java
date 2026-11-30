@@ -5,6 +5,7 @@ import static org.mockito.Mockito.*;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import ro.utcluj.unihub.model.Assignment;
@@ -33,6 +34,18 @@ class EmailReminderServiceTest {
         fixture.service.sendUpcomingDeadlineReminders();
 
         verifyNoInteractions(fixture.mailSender);
+        verify(fixture.reminders, never()).save(any());
+    }
+
+    @Test
+    void whenSendingFails_doesNotRecordReminderSoItIsRetried() {
+        Fixture fixture = new Fixture(false);
+        doThrow(new MailSendException("Mailbox unavailable"))
+                .when(fixture.mailSender)
+                .send(any(SimpleMailMessage.class));
+
+        fixture.service.sendUpcomingDeadlineReminders();
+
         verify(fixture.reminders, never()).save(any());
     }
 
