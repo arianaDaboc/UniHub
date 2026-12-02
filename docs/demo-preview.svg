@@ -25,6 +25,6 @@
     <circle r="62" fill="none" stroke="#7fd1ad" stroke-opacity="0.35" stroke-width="10"/>
     <path d="M-18 -30 L-18 30 L32 0 Z" fill="#ffffff"/>
     <text y="100" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">Watch the demo</text>
-    <text y="122" font-size="14" fill="#a9c7bc" text-anchor="middle">4.5 min · plays in browser</text>
+    <text y="122" font-size="14" fill="#a9c7bc" text-anchor="middle">5 min · plays in browser</text>
   </g>
 </svg>
