@@ -5,7 +5,7 @@
 [![Watch the UniHub demo](docs/demo-preview.svg)](https://arianadaboc.github.io/UniHub/demo.html)
 
 <p align="center">
-  <a href="https://arianadaboc.github.io/UniHub/demo.html"><b>Watch the demo</b></a> (4.5 min, plays in the browser)
+  <a href="https://arianadaboc.github.io/UniHub/demo.html"><b>Watch the demo</b></a> (5 min, plays in the browser)
   &nbsp;·&nbsp;
   <a href="docs/UniHub-Technical-Documentation.pdf"><b>Technical documentation</b></a>
   &nbsp;·&nbsp;
